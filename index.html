@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive microscope for the random-phase compression behind Edgar Arakelyan's Erdős 530 note.">
+  <title>Phase Lab — Erdős 530</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <nav><span class="brand">PHASE LAB / 530</span><a href="https://github.com/earakely-scale/erdos/blob/main/experiments/erdos530/paper/note.pdf">Read Edgar’s note ↗</a></nav>
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">An interactive proof microscope</p>
+        <h1>One random phase makes every pair look the same.</h1>
+        <p class="lede">Edgar Arakelyan’s note independently derives Park’s 0.385 Sidon-subset bound. This lab turns its key collision lemma into something you can touch: compare the biased one-parameter map with the phased map, inspect fibres, and watch the constant double.</p>
+      </div>
+      <div class="constant-card">
+        <span>optimized coefficient</span>
+        <strong>2 / (3√3)</strong>
+        <b>≈ 0.384900</b>
+        <small>Park’s bound, rederived in the note</small>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel controls-panel">
+      <div class="section-heading">
+        <div><span class="step">01</span><h2>Collision microscope</h2></div>
+        <p>For <code>xₐ = amθ + η</code>, retain points with <code>{xₐ} &lt; w</code> and label them by <code>⌊xₐ⌋ mod m</code>.</p>
+      </div>
+      <div class="controls">
+        <label>First point <input id="aInput" type="number" value="0" step="1"></label>
+        <label>Second point <input id="bInput" type="number" value="7" step="1"></label>
+        <label>Modulus m <input id="mInput" type="number" value="5" min="1" max="80" step="1"></label>
+        <label>Window w <input id="wInput" type="number" value="0.5" min="0.05" max="0.5" step="0.05"></label>
+        <label>Samples <select id="samplesInput"><option>10000</option><option selected>50000</option><option>200000</option></select></label>
+        <button id="runButton">Run experiment</button>
+      </div>
+      <div class="result-grid">
+        <article class="result phased"><span>θ + independent η</span><strong id="phaseEstimate">—</strong><small id="phaseExpected">prediction —</small></article>
+        <article class="result unphased"><span>θ only, η = 0</span><strong id="plainEstimate">—</strong><small>pair-dependent</small></article>
+        <article class="result ratio"><span>bias removed</span><strong id="biasRatio">—</strong><small>unphased / phased</small></article>
+      </div>
+      <div class="explanation" id="experimentNote"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div><span class="step">02</span><h2>Freeze one draw</h2></div>
+        <p>Move the slope and phase. A point survives in the pale half-window; matching retained labels are collisions.</p>
+      </div>
+      <div class="sliders">
+        <label>θ <input id="thetaSlider" type="range" min="0" max="1" step="0.001" value="0.173"><output id="thetaOutput">0.173</output></label>
+        <label>η <input id="etaSlider" type="range" min="0" max="1" step="0.001" value="0.311"><output id="etaOutput">0.311</output></label>
+      </div>
+      <div id="fibreStrip" class="fibre-strip" aria-label="Mapped points"></div>
+      <div class="legend"><span><i class="dot retained-dot"></i>retained</span><span><i class="dot rejected-dot"></i>rejected</span><span><i class="ring"></i>same label</span></div>
+    </section>
+
+    <section class="panel curve-panel">
+      <div class="section-heading">
+        <div><span class="step">03</span><h2>Where the factor of two appears</h2></div>
+        <p>The same extraction argument changes only one term. The exact phased collision rate moves the optimum from <code>c = 3</code> to <code>c = 3/4</code>.</p>
+      </div>
+      <svg id="curve" viewBox="0 0 900 430" role="img" aria-label="Comparison of asymptotic coefficient curves"></svg>
+      <div class="curve-key"><span class="key phased-key">phased: max 0.3849</span><span class="key old-key">coarse collision bound: max 0.19245</span></div>
+    </section>
+
+    <section class="panel occupancy-panel">
+      <div class="section-heading">
+        <div><span class="step">04</span><h2>Stress-test the next gap</h2></div>
+        <p>The pair argument lower-bounds occupied fibres. The exact circular-gap identity from the repository lets us estimate the actual occupancy and see which additive structures leave room above 0.3849.</p>
+      </div>
+      <div class="occupancy-controls">
+        <label>Set family <select id="familyInput"><option value="interval">interval</option><option value="squares">squares</option><option value="two-clusters">two clusters</option><option value="random">seeded random</option></select></label>
+        <label>Points n <input id="nInput" type="number" min="12" max="240" value="64"></label>
+        <label>Ratio c = m/n <input id="cInput" type="range" min="0.3" max="2" step="0.01" value="0.75"><output id="cOutput">0.75</output></label>
+        <button id="occupancyButton">Test structure</button>
+      </div>
+      <div class="occupancy-results">
+        <article><span>actual occupancy proxy</span><strong id="actualProxy">—</strong><small id="actualError">Monte Carlo over slopes</small></article>
+        <article><span>guaranteed by pair count</span><strong id="pairProxy">—</strong><small>the paper’s two-moment bound</small></article>
+        <article><span>independent-fibre heuristic</span><strong id="poissonProxy">—</strong><small>reference only, not a theorem</small></article>
+      </div>
+      <div class="set-preview" id="setPreview"></div>
+      <p class="research-prompt" id="occupancyPrompt"></p>
+    </section>
+
+    <section class="takeaway-grid">
+      <article><span>What the phase does</span><h3>It cancels in sum equalities.</h3><p>The Freiman property survives because every two-term sum receives the same <code>2η</code>.</p></article>
+      <article><span>What it fixes</span><h3>It randomizes the starting point.</h3><p>Every distinct pair gets the same triangular overlap integral and collision probability <code>w²/m</code>.</p></article>
+      <article><span>What it does not prove</span><h3>It does not close Erdős #530.</h3><p>The sharp asymptotic constant remains open. The note’s higher-order extensions are explicitly pending expert check.</p></article>
+    </section>
+
+    <section class="credit">
+      <p><strong>Built from:</strong> Edgar Arakelyan, “Park’s 0.385 Sidon subset bound: an independent derivation and extensions.” The theorem is due to Dohyun Park; the compression route builds on Bailleul–Riblet and related common-phase work credited in the note.</p>
+      <button id="copyButton">Copy a shareable result</button><span id="copyStatus" aria-live="polite"></span>
+    </section>
+  </main>
+
+  <footer>Interactive companion, not a proof and not peer review. Reproduce the paper checks from <code>experiments/erdos530</code>.</footer>
+  <script src="math.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
